@@ -10,7 +10,10 @@ Build-Depends: debhelper-compat (= 13),
                libtool,
                pkg-config,
                build-essential,
-               librtipc-dev,
+               cmake,
+               g++,
+               zlib1g-dev,
+               libyaml-dev,
                systemd
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
@@ -18,38 +21,71 @@ Homepage: https://etherlab.org
 Vcs-Git: https://github.com/a1aw/etherlab-ethercat.git
 Vcs-Browser: https://github.com/a1aw/etherlab-ethercat
 
-Package: etherlab-ethercat
+Package: librtipc1
 Architecture: any
 Multi-Arch: same
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Recommends: etherlab-ethercat-dkms
-Description: IgH EtherCAT userspace runtime library
- Shared library for applications using the IgH EtherCAT master
- userspace API. Also includes libfakeethercat for dry-run and simulation
- without a configured master or attached slaves.
+Description: RtIPC real-time inter-process communication library
+ Shared library for exchanging variables between processes via shared
+ memory, part of the EtherLab automation toolkit.
 
-Package: etherlab-ethercat-dev
+Package: librtipc-dev
 Architecture: any
 Multi-Arch: same
-Depends: etherlab-ethercat (= ${binary:Version}),
+Depends: librtipc1 (= ${binary:Version}),
+         ${misc:Depends}
+Description: Development files for the RtIPC library
+ Headers, pkg-config, and CMake files for building applications against
+ librtipc.
+
+Package: libethercat1
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: IgH EtherCAT userspace runtime library
+ Shared library for applications using the IgH EtherCAT master
+ userspace API.
+
+Package: libethercat-dev
+Architecture: any
+Multi-Arch: same
+Depends: libethercat1 (= ${binary:Version}),
          ${misc:Depends}
 Description: Headers and development files for IgH EtherCAT userspace library
  Headers, static library, pkg-config, and CMake files for building
  applications against libethercat.
 
-Package: etherlab-ethercat-dkms
+Package: libfakeethercat1
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Fake EtherCAT userspace library for simulation
+ Shared library that emulates the EtherCAT master userspace API without
+ a configured master or attached slaves, for dry-run and simulation.
+
+Package: libfakeethercat-dev
+Architecture: any
+Multi-Arch: same
+Depends: libfakeethercat1 (= ${binary:Version}),
+         ${misc:Depends}
+Description: Development files for the fake EtherCAT userspace library
+ Headers, static library, pkg-config, and CMake files for building
+ simulation applications against libfakeethercat.
+
+Package: ethercat
+Architecture: any
+Depends: libethercat1 (= ${binary:Version}),
+         ${shlibs:Depends},
+         ${misc:Depends}
+Recommends: ethercat-dkms
+Description: Tools and configuration for IgH EtherCAT master
+ Command-line tools, configuration files, systemd unit, and udev rules
+ for the IgH EtherCAT master.
+
+Package: ethercat-dkms
 Architecture: all
 Depends: ${misc:Depends}, dkms
 Recommends: linux-headers-amd64 | linux-headers-arm64 | linux-headers-generic | linux-headers
 Description: IgH EtherCAT kernel modules (DKMS)
  Kernel module sources for the IgH EtherCAT master, built automatically
  on the target system via DKMS.
-
-Package: etherlab-ethercat-utils
-Architecture: any
-Depends: etherlab-ethercat (= ${binary:Version}),
-         ${shlibs:Depends},
-         ${misc:Depends}
-Description: Tools and configuration for IgH EtherCAT master
- Command-line tools, configuration files, systemd unit, and udev rules
- for the IgH EtherCAT master.
