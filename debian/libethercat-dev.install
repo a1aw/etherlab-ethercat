@@ -1,0 +1,7 @@
+usr/include/ecrt.h
+usr/include/ectty.h
+usr/lib/*/libethercat.a
+usr/lib/*/libethercat.la
+usr/lib/*/libethercat.so
+usr/lib/*/cmake/ethercat/ethercat-config.cmake
+usr/lib/*/pkgconfig/libethercat.pc

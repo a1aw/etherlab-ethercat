@@ -42,7 +42,7 @@ $(DEB_SRC_DIR)/debian/rules: $(ORIG_TAR) $(RTIPC_TAR) debian/rules
 	tar -xf "$(ORIG_TAR)" --strip-components=1 -C "$(DEB_SRC_DIR)"
 	tar -xf "$(RTIPC_TAR)" -C "$(DEB_SRC_DIR)"
 	cp -a debian "$(DEB_SRC_DIR)/"
-	chmod +x "$(DEB_SRC_DIR)/debian/rules" "$(DEB_SRC_DIR)/debian/etherlab-ethercat-utils.prerm"
+	chmod +x "$(DEB_SRC_DIR)/debian/rules" "$(DEB_SRC_DIR)/debian/ethercat.prerm"
 
 $(BUILD_DIR)/.built: $(DEB_SRC_DIR)/debian/rules
 	cd "$(DEB_SRC_DIR)" && fakeroot dpkg-buildpackage -us -uc -b -a$(ARCH)
