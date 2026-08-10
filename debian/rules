@@ -5,10 +5,40 @@ include /usr/share/dpkg/architecture.mk
 export DEB_VERSION_UPSTREAM = $(shell dpkg-parsechangelog -SVersion | sed 's/-[^-]*$$//')
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
+export RTIPC_SRC_DIR := $(CURDIR)/rtipc-1.0.4
+export RTIPC_BUILD_DIR := $(CURDIR)/build-rtipc
+export RTIPC_STAGE := $(CURDIR)/stage-rtipc
+
+RTIPC_LIBDIR := $(RTIPC_STAGE)/usr/lib/$(DEB_HOST_MULTIARCH)
+
+ifeq ($(DEB_HOST_ARCH),$(DEB_BUILD_ARCH))
+RTIPC_CROSS_FLAGS :=
+else
+RTIPC_CROSS_FLAGS := \
+	-DCMAKE_SYSTEM_NAME=Linux \
+	-DCMAKE_SYSTEM_PROCESSOR=$(DEB_HOST_ARCH) \
+	-DCMAKE_C_COMPILER=$(DEB_HOST_GNU_TYPE)-gcc \
+	-DCMAKE_CXX_COMPILER=$(DEB_HOST_GNU_TYPE)-g++
+endif
+
 %:
 	dh $@ --with dkms
 
+.PHONY: build-rtipc
+build-rtipc:
+	cmake -S "$(RTIPC_SRC_DIR)" -B "$(RTIPC_BUILD_DIR)" \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH) \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DVERSION_HASH=1.0.4 \
+		$(RTIPC_CROSS_FLAGS)
+	cmake --build "$(RTIPC_BUILD_DIR)" --target rtipc
+	cmake --install "$(RTIPC_BUILD_DIR)" \
+		--destdir "$(RTIPC_STAGE)"
+
 override_dh_auto_configure:
+	$(MAKE) -f debian/rules build-rtipc
+	PKG_CONFIG_PATH="$(RTIPC_LIBDIR)/pkgconfig" \
 	dh_auto_configure -- \
 		--prefix=/usr \
 		--libdir=/usr/lib/$(DEB_HOST_MULTIARCH) \
@@ -20,11 +50,28 @@ override_dh_auto_configure:
 		--enable-tool=yes \
 		--enable-userlib=yes \
 		--enable-fakeuserlib=yes \
-		--enable-initd=no
+		--enable-initd=no \
+		CPPFLAGS="-I$(RTIPC_STAGE)/usr/include" \
+		LDFLAGS="-L$(RTIPC_LIBDIR) -Wl,-rpath-link,$(RTIPC_LIBDIR)"
 
 override_dh_install:
+	install -d debian/librtipc1/usr/lib/$(DEB_HOST_MULTIARCH)
+	cp -a "$(RTIPC_LIBDIR)"/librtipc.so.1* \
+		debian/librtipc1/usr/lib/$(DEB_HOST_MULTIARCH)/
+	install -d debian/librtipc-dev/usr/include
+	cp -a "$(RTIPC_STAGE)"/usr/include/rtipc.h \
+		debian/librtipc-dev/usr/include/
+	install -d debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig
+	cp -a "$(RTIPC_LIBDIR)"/pkgconfig/librtipc.pc \
+		debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig/
+	install -d debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)/cmake/rtipc
+	cp -a "$(RTIPC_LIBDIR)"/cmake/rtipc/ \
+		debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)/cmake/
+	install -d debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)
+	cp -a "$(RTIPC_LIBDIR)"/librtipc.so \
+		debian/librtipc-dev/usr/lib/$(DEB_HOST_MULTIARCH)/librtipc.so
 	dh_install
-	install -d debian/etherlab-ethercat-dkms/usr/src/etherlab-ethercat-dkms-$(DEB_VERSION_UPSTREAM)
+	install -d debian/ethercat-dkms/usr/src/ethercat-dkms-$(DEB_VERSION_UPSTREAM)
 	tar -cf - \
 		--exclude=./debian \
 		--exclude=./examples \
@@ -37,15 +84,18 @@ override_dh_install:
 		--exclude='*/.libs' \
 		--exclude='*~' \
 		--exclude=./tool/ethercat \
+		--exclude=./rtipc-1.0.4 \
+		--exclude=./build-rtipc \
+		--exclude=./stage-rtipc \
 		. \
-		| tar -xf - -C debian/etherlab-ethercat-dkms/usr/src/etherlab-ethercat-dkms-$(DEB_VERSION_UPSTREAM)
+		| tar -xf - -C debian/ethercat-dkms/usr/src/ethercat-dkms-$(DEB_VERSION_UPSTREAM)
 	install -D -m 0644 debian/extras/99-EtherCAT.rules \
-		debian/etherlab-ethercat-utils/usr/lib/udev/rules.d/99-EtherCAT.rules
+		debian/ethercat/usr/lib/udev/rules.d/99-EtherCAT.rules
 	install -D -m 0644 debian/extras/ethercat.sysusers.conf \
-		debian/etherlab-ethercat-utils/usr/lib/sysusers.d/ethercat.conf
+		debian/ethercat/usr/lib/sysusers.d/ethercat.conf
 
 override_dh_dkms:
-	dh_dkms -V $(DEB_VERSION_UPSTREAM) -p etherlab-ethercat-dkms
+	dh_dkms -V $(DEB_VERSION_UPSTREAM) -p ethercat-dkms
 
 override_dh_missing:
 	dh_missing --fail-missing
