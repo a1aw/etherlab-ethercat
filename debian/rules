@@ -33,8 +33,7 @@ build-rtipc:
 		-DVERSION_HASH=1.0.4 \
 		$(RTIPC_CROSS_FLAGS)
 	cmake --build "$(RTIPC_BUILD_DIR)" --target rtipc
-	cmake --install "$(RTIPC_BUILD_DIR)" \
-		--destdir "$(RTIPC_STAGE)"
+	DESTDIR="$(RTIPC_STAGE)" cmake --install "$(RTIPC_BUILD_DIR)"
 
 override_dh_auto_configure:
 	$(MAKE) -f debian/rules build-rtipc
