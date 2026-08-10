@@ -1,3 +1,13 @@
+etherlab-ethercat (1.6.8-3) unstable; urgency=medium
+
+  * Build RtIPC 1.0.4 from a pinned, checksum-verified source archive
+    instead of the external OBS librtipc-dev, supporting amd64 and arm64.
+  * Split and rename packages: libethercat1/libethercat-dev,
+    libfakeethercat1/libfakeethercat-dev, librtipc1/librtipc-dev,
+    ethercat, ethercat-dkms.
+
+ -- Anthony Law <12967084+a1aw@users.noreply.github.com>  Mon, 10 Aug 2026 09:00:00 +0000
+
 etherlab-ethercat (1.6.8-2) unstable; urgency=medium
 
   * Build libfakeethercat with --enable-fakeuserlib and ship it in
