@@ -42,6 +42,8 @@ Package: libethercat1
 Architecture: any
 Multi-Arch: same
 Depends: ${shlibs:Depends}, ${misc:Depends}
+Replaces: etherlab-ethercat (<< 1.6.8-3)
+Breaks: etherlab-ethercat (<< 1.6.8-3)
 Description: IgH EtherCAT userspace runtime library
  Shared library for applications using the IgH EtherCAT master
  userspace API.
@@ -51,6 +53,8 @@ Architecture: any
 Multi-Arch: same
 Depends: libethercat1 (= ${binary:Version}),
          ${misc:Depends}
+Replaces: etherlab-ethercat-dev (<< 1.6.8-3)
+Breaks: etherlab-ethercat-dev (<< 1.6.8-3)
 Description: Headers and development files for IgH EtherCAT userspace library
  Headers, static library, pkg-config, and CMake files for building
  applications against libethercat.
@@ -59,6 +63,8 @@ Package: libfakeethercat1
 Architecture: any
 Multi-Arch: same
 Depends: ${shlibs:Depends}, ${misc:Depends}
+Replaces: etherlab-ethercat (<< 1.6.8-3)
+Breaks: etherlab-ethercat (<< 1.6.8-3)
 Description: Fake EtherCAT userspace library for simulation
  Shared library that emulates the EtherCAT master userspace API without
  a configured master or attached slaves, for dry-run and simulation.
@@ -68,6 +74,8 @@ Architecture: any
 Multi-Arch: same
 Depends: libfakeethercat1 (= ${binary:Version}),
          ${misc:Depends}
+Replaces: etherlab-ethercat-dev (<< 1.6.8-3)
+Breaks: etherlab-ethercat-dev (<< 1.6.8-3)
 Description: Development files for the fake EtherCAT userspace library
  Headers, static library, pkg-config, and CMake files for building
  simulation applications against libfakeethercat.
@@ -78,6 +86,8 @@ Depends: libethercat1 (= ${binary:Version}),
          ${shlibs:Depends},
          ${misc:Depends}
 Recommends: ethercat-dkms
+Replaces: etherlab-ethercat-utils (<< 1.6.8-3)
+Breaks: etherlab-ethercat-utils (<< 1.6.8-3)
 Description: Tools and configuration for IgH EtherCAT master
  Command-line tools, configuration files, systemd unit, and udev rules
  for the IgH EtherCAT master.
@@ -86,6 +96,8 @@ Package: ethercat-dkms
 Architecture: all
 Depends: ${misc:Depends}, dkms
 Recommends: linux-headers-amd64 | linux-headers-arm64 | linux-headers-generic | linux-headers
+Replaces: etherlab-ethercat-dkms (<< 1.6.8-3)
+Breaks: etherlab-ethercat-dkms (<< 1.6.8-3)
 Description: IgH EtherCAT kernel modules (DKMS)
  Kernel module sources for the IgH EtherCAT master, built automatically
  on the target system via DKMS.
