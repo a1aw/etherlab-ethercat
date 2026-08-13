@@ -4,3 +4,5 @@ build
 *.dsc
 *.debian.tar.*
 *.upload
+docs/superpowers/specs/
+docs/superpowers/plans/

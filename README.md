@@ -10,19 +10,28 @@ on Arch User Repository (AUR).
 
 ## Packages
 
-This repository produces four Debian packages from upstream IgH EtherCAT releases:
+This repository produces eight Debian packages from upstream IgH EtherCAT
+releases:
 
 | Package | Description |
 |---------|-------------|
-| `etherlab-ethercat` | Userspace runtime libraries (`libethercat.so`, `libfakeethercat.so`) |
-| `etherlab-ethercat-dev` | Headers and development files (`ecrt.h`, pkg-config, CMake) |
-| `etherlab-ethercat-dkms` | Kernel module sources built on the target via DKMS |
-| `etherlab-ethercat-utils` | CLI tools, configuration, systemd unit, udev rules |
+| `librtipc1` | RtIPC runtime library (`librtipc.so`) |
+| `librtipc-dev` | RtIPC headers and development files |
+| `libethercat1` | Userspace runtime library (`libethercat.so`) |
+| `libethercat-dev` | Headers and development files (`ecrt.h`, pkg-config, CMake) |
+| `libfakeethercat1` | FakeEtherCAT runtime library (`libfakeethercat.so`) |
+| `libfakeethercat-dev` | FakeEtherCAT headers and development files |
+| `ethercat` | CLI tools, configuration, systemd unit, udev rules |
+| `ethercat-dkms` | Kernel module sources built on the target via DKMS |
 
 Packages are independently installable. For a full EtherCAT master stack, install
-`etherlab-ethercat-dkms` and `etherlab-ethercat-utils` (plus runtime/dev as needed).
+`ethercat-dkms` and `ethercat` (plus runtime/dev as needed):
 
-Only `etherlab-ethercat-dkms` requires the `dkms` package. Runtime and development
+```bash
+sudo apt install ./build/ethercat-dkms_*.deb ./build/ethercat_*.deb
+```
+
+Only `ethercat-dkms` requires the `dkms` package. Runtime and development
 packages do not depend on DKMS.
 
 ## Build
@@ -32,7 +41,8 @@ packages do not depend on DKMS.
 ```bash
 sudo apt update
 sudo apt install -y devscripts debhelper dh-dkms dkms build-essential \
-  autoconf automake libtool pkg-config fakeroot wget librtipc-dev
+  autoconf automake libtool pkg-config fakeroot wget cmake g++ \
+  zlib1g-dev libyaml-dev
 ```
 
 For cross-building arm64 packages on an amd64 host:
@@ -65,10 +75,14 @@ Output `.deb` files are written to `build/`:
 
 ```bash
 ls build/*.deb
-# etherlab-ethercat_1.6.8-2_amd64.deb
-# etherlab-ethercat-dev_1.6.8-2_amd64.deb
-# etherlab-ethercat-dkms_1.6.8-2_all.deb
-# etherlab-ethercat-utils_1.6.8-2_amd64.deb
+# ethercat_1.6.8-3_amd64.deb
+# ethercat-dkms_1.6.8-3_all.deb
+# libethercat-dev_1.6.8-3_amd64.deb
+# libethercat1_1.6.8-3_amd64.deb
+# libfakeethercat-dev_1.6.8-3_amd64.deb
+# libfakeethercat1_1.6.8-3_amd64.deb
+# librtipc-dev_1.6.8-3_amd64.deb
+# librtipc1_1.6.8-3_amd64.deb
 ```
 
 Version bumps: edit `debian/changelog`, not the Makefile.
@@ -78,18 +92,18 @@ Version bumps: edit `debian/changelog`, not the Makefile.
 Full stack (kernel modules + tools):
 
 ```bash
-sudo apt install ./build/etherlab-ethercat-dkms_*.deb ./build/etherlab-ethercat-utils_*.deb
+sudo apt install ./build/ethercat-dkms_*.deb ./build/ethercat_*.deb
 ```
 
 Development / CI (compile and link applications, no DKMS):
 
 ```bash
-sudo apt install --no-install-recommends ./build/etherlab-ethercat-dev_*.deb
+sudo apt install --no-install-recommends ./build/libethercat-dev_*.deb
 gcc app.c $(pkg-config --cflags --libs libethercat) -o app
 ```
 
-Use `--no-install-recommends` to avoid pulling in `etherlab-ethercat-dkms` via
-`etherlab-ethercat Recommends: etherlab-ethercat-dkms`.
+Use `--no-install-recommends` to avoid pulling in `ethercat-dkms` via
+`ethercat Recommends: ethercat-dkms`.
 
 Dry-run / simulation (no hardware master; requires [RtIPC](https://gitlab.com/etherlab.org/rtipc)):
 
@@ -105,7 +119,8 @@ mkdir -p "$FAKE_EC_HOMEDIR"
 ```
 
 See upstream [FakeEtherCAT documentation](https://docs.etherlab.org/ethercat/1.6/doxygen/libfakeethercat.html).
-Build dependency `librtipc-dev` is available from the [EtherLab OBS repository](http://download.opensuse.org/repositories/science:/EtherLab/).
+RtIPC is built directly from a pinned source archive verified by checksum; no
+EtherLab OBS repository is required.
 
 ## License
 

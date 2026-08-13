@@ -10,6 +10,12 @@ License: GPL-2.0-only and LGPL-2.1-only
  The userspace library and tools are licensed under LGPL-2.1-only.
  See upstream COPYING and COPYING.LESSER files.
 
+Files: rtipc-1.0.4/*
+Copyright: 2012-2025 Richard Hacker <lerichi@gmx.net>, EtherLab
+License: LGPL-3.0-only and GPL-3.0-only
+ RtIPC userspace library is licensed under LGPL-3.0; the CMake
+ build glue is licensed under GPL-3.0. See upstream COPYING.
+
 Files: debian/*
 Copyright: 2026 Anthony Law <12967084+a1aw@users.noreply.github.com>
 License: MIT
