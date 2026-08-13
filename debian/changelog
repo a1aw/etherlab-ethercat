@@ -1,3 +1,9 @@
+etherlab-ethercat (1.6.10-1) unstable; urgency=medium
+
+  * Update to upstream EtherCAT 1.6.10.
+
+ -- Anthony Law <12967084+a1aw@users.noreply.github.com>  Thu, 13 Aug 2026 14:00:00 +0800
+
 etherlab-ethercat (1.6.8-3) unstable; urgency=medium
 
   * Build RtIPC 1.0.4 from a pinned, checksum-verified source archive
