@@ -77,7 +77,6 @@ override_dh_install:
 	install -d debian/ethercat-dkms/usr/src/ethercat-dkms-$(DEB_VERSION_UPSTREAM)
 	tar -cf - \
 		--exclude=./debian \
-		--exclude=./examples \
 		--exclude='*.o' \
 		--exclude='*.ko' \
 		--exclude='*.a' \
